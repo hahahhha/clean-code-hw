@@ -1,0 +1,17 @@
+using Markdown.Enums;
+
+namespace Markdown.Models;
+
+/// <summary>
+/// Класс для описания md тега в markdown тексте
+/// </summary>
+/// <param name="Type">Тип маркера</param>
+/// <param name="Value">Значение, например _ или __</param>
+/// <param name="StartIndex">Индекс первого символа тега в тексте</param>
+public record MarkerModel(
+    MarkerType Type,
+    string Value,
+    int StartIndex)
+{
+    public int Length =>  Value.Length;
+}
