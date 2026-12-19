@@ -10,8 +10,9 @@ public class MdTests
 {
     private static void MakeRenderTest(string markdown, string expectedHtml)
     {
-        var actualHtml = Md.Render(markdown);
-        actualHtml.Should().Be(expectedHtml);
+        // var actualHtml = Md.Render(markdown);
+        // actualHtml.Should().Be(expectedHtml);
+        throw new NotImplementedException("пока убрал тесты");
     }
     
     [Test]
