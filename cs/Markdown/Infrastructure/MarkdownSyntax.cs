@@ -25,11 +25,27 @@ public static class MarkdownSyntax
     
     public const char Escape = '\\';
 
+    /// <summary>
+    /// Возвращает тип маркера
+    /// </summary>
+    /// <param name="value">Значение маркера</param>
+    /// <returns></returns>
     public static MarkerType GetMarkerType(string value)
     {
         return MarkersByValue.GetValueOrDefault(value, MarkerType.Unknown);
     }
 
+    /// <summary>
+    /// Ищет наиболее длинный маркер, начинающийся с указанной позиции
+    /// </summary>
+    /// <param name="markdown">Исходный текст разметки</param>
+    /// <param name="startIndex">Индекс начала проверки</param>
+    /// <param name="markerModel">
+    /// Найденный маркер или null, если маркер не обнаружен
+    /// </param>
+    /// <returns>
+    /// true, если маркер найден, иначе - false
+    /// </returns>
     public static bool TryGetMarker(
         string markdown,
         int startIndex,
