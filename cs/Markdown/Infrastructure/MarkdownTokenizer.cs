@@ -7,7 +7,7 @@ public static class MarkdownTokenizer
     /// <summary>
     /// Создает readonly список маркеров без учета порядка, ограничений
     /// </summary>
-    /// <param name="markdown"></param>
+    /// <param name="markdown">Текст для токенизации</param>
     /// <returns></returns>
     public static IReadOnlyList<MarkerModel> Tokenize(string markdown)
     {
