@@ -1,0 +1,71 @@
+using Markdown.Abstractions;
+using Markdown.Enums;
+using Markdown.Models;
+using Markdown.Models.AST.InlineNodes;
+
+namespace Markdown.Infrastructure.Handlers.Inline;
+
+public class EmphasisHandler : UnderscoreMarkerHandler, IInlineMarkerHandler
+{
+    public bool CanOpen(string markdown, MarkerModel<InlineMarkerType> marker)
+    {
+        if (marker.Type != InlineMarkerType.Emphasis)
+            return false;
+
+        var after = marker.StartIndex + marker.Value.Length;
+
+        return after < markdown.Length &&
+               !char.IsWhiteSpace(markdown[after]) &&
+               !IsInsideWordWithDigits(markdown, marker);
+    }
+
+    public bool CanClose(string markdown, MarkerModel<InlineMarkerType> marker)
+    {
+        if (marker.Type != InlineMarkerType.Emphasis)
+            return false;
+
+        var before = marker.StartIndex - 1;
+
+        return before >= 0 &&
+               !char.IsWhiteSpace(markdown[before]) &&
+               !IsInsideWordWithDigits(markdown, marker);
+    }
+    
+    public bool CanFormPair(string markdown, InlineMarkerPair pair)
+    {
+        var opening = pair.Opening;
+        var closing = pair.Closing;
+
+        if (opening.Type != InlineMarkerType.Emphasis)
+            return false;
+
+        if (opening.Type != closing.Type || opening.Value != closing.Value)
+            return false;
+
+        var contentStart = opening.StartIndex + opening.Value.Length;
+        var contentEnd = closing.StartIndex;
+
+        if (contentStart >= contentEnd)
+            return false;
+
+        if (char.IsWhiteSpace(markdown[contentStart]) ||
+            char.IsWhiteSpace(markdown[contentEnd - 1]))
+            return false;
+        
+        if (IsInsideWordWithDigits(markdown, opening) ||
+            IsInsideWordWithDigits(markdown, closing))
+            return false;
+
+        return !IsInsideDifferentWords(markdown, pair);
+    }
+
+    public InlineNode CreateNode(IReadOnlyList<InlineNode> children)
+    {
+        return new EmphasisNode(children);
+    }
+
+    public bool CanContain(InlineMarkerType markerType)
+    {
+        return markerType != InlineMarkerType.Strong && markerType != InlineMarkerType.Unknown;
+    }
+}

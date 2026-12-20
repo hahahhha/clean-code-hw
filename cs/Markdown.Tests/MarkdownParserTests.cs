@@ -26,7 +26,7 @@ public class MarkdownParserTests
         [
             new ParagraphNode(
             [
-                new BoldNode(
+                new StrongNode(
                 [
                     new TextNode("ab")
                 ])

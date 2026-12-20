@@ -13,8 +13,8 @@ public static class MarkdownSyntax
     private static readonly (string Value, InlineMarkerType Type)[] InlineMarkers =
         new (string Value, InlineMarkerType Type)[]
             {
-                ("_", InlineMarkerType.SingleUnderscore),
-                ("__", InlineMarkerType.DoubleUnderscore)
+                ("_", InlineMarkerType.Emphasis),
+                ("__", InlineMarkerType.Strong)
             }
             .OrderByDescending(marker => marker.Value.Length)
             .ToArray();

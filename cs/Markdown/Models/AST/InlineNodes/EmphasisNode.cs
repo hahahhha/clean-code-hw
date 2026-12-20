@@ -1,5 +1,5 @@
 namespace Markdown.Models.AST.InlineNodes;
 
-public record ItalicNode(
+public record EmphasisNode(
     IReadOnlyList<InlineNode> Children
 ) : InlineNode;

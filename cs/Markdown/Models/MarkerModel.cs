@@ -3,7 +3,7 @@ using Markdown.Enums;
 namespace Markdown.Models;
 
 /// <summary>
-/// Класс для описания md тега в markdown тексте
+/// Класс для описания существующего md тега в markdown тексте
 /// </summary>
 /// <param name="Type">Тип маркера</param>
 /// <param name="Value">Значение, например _ или __</param>

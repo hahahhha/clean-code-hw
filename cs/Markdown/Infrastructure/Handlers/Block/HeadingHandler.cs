@@ -11,7 +11,11 @@ public class HeadingHandler : IBlockMarkerHandler
     /// </summary>
     public bool CanHandle(string markdown, MarkerModel<BlockMarkerType> markerModel)
     {
-        return markerModel is { Type: BlockMarkerType.Heading, StartIndex: 0 };
+        var index = markerModel.StartIndex;
+        var isTwoEscapesAbove = index >= 2 &&
+                                markdown[index - 2] == '\n' &&
+                                markdown[index - 1] == '\n';
+        return markerModel.Type == BlockMarkerType.Heading && (isTwoEscapesAbove || index == 0);
     }
 
     /// <summary>
