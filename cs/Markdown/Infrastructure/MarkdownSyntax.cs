@@ -5,36 +5,40 @@ namespace Markdown.Infrastructure;
 
 public static class MarkdownSyntax
 {
+    public const char Escape = '\\';
+    public const string ParagraphSeparator = "\n\n";
+    
     // сортировка необходима для корректного определения типа маркера
     // (подумал, что если другой разработчик придет, то может добавить маркер, не соблюдая это условие)
-    private static readonly (string Value, MarkerType Type)[] Markers =
-        new (string Value, MarkerType Type)[]
+    private static readonly (string Value, InlineMarkerType Type)[] InlineMarkers =
+        new (string Value, InlineMarkerType Type)[]
             {
-                ("_", MarkerType.SingleUnderscore),
-                ("__", MarkerType.DoubleUnderscore),
-                ("# ", MarkerType.Heading)
+                ("_", InlineMarkerType.SingleUnderscore),
+                ("__", InlineMarkerType.DoubleUnderscore)
             }
             .OrderByDescending(marker => marker.Value.Length)
             .ToArray();
-    
-    private static readonly Dictionary<string, MarkerType> MarkersByValue =
-        Markers.ToDictionary(
-            marker => marker.Value,
-            marker => marker.Type,
-            StringComparer.Ordinal);
-    
-    public const char Escape = '\\';
 
-    /// <summary>
-    /// Возвращает тип маркера
-    /// </summary>
-    /// <param name="value">Значение маркера</param>
-    /// <returns></returns>
-    public static MarkerType GetMarkerType(string value)
+    private static readonly (string Value, BlockMarkerType Type)[] BlockMarkers =
+        new (string Value, BlockMarkerType Type)[]
+            {
+                ("# ", BlockMarkerType.Heading)
+            }
+            .OrderByDescending(marker => marker.Value.Length)
+            .ToArray();
+
+    public static bool TryGetInlineMarker(string markdown, int startIndex,
+        out MarkerModel<InlineMarkerType>? markerModel)
     {
-        return MarkersByValue.GetValueOrDefault(value, MarkerType.Unknown);
+        return TryGetMarker(markdown, startIndex, InlineMarkers, out markerModel);
     }
-
+    
+    public static bool TryGetBlockMarker(string markdown, int startIndex,
+        out MarkerModel<BlockMarkerType>? markerModel)
+    {
+        return TryGetMarker(markdown, startIndex, BlockMarkers, out markerModel);
+    }
+    
     /// <summary>
     /// Ищет наиболее длинный маркер, начинающийся с указанной позиции
     /// </summary>
@@ -46,10 +50,12 @@ public static class MarkdownSyntax
     /// <returns>
     /// true, если маркер найден, иначе - false
     /// </returns>
-    public static bool TryGetMarker(
+    private static bool TryGetMarker<TMarkerType>(
         string markdown,
         int startIndex,
-        out MarkerModel? markerModel)
+        (string Value, TMarkerType Type)[] markers,
+        out MarkerModel<TMarkerType>? markerModel)
+    where TMarkerType : struct, Enum
     {
         markerModel = null;
 
@@ -58,12 +64,12 @@ public static class MarkdownSyntax
 
         var remaining = markdown.AsSpan(startIndex);
 
-        foreach (var (value, type) in Markers)
+        foreach (var (value, type) in markers)
         {
             if (!remaining.StartsWith(value, StringComparison.Ordinal))
                 continue;
 
-            markerModel = new MarkerModel(type, value, startIndex);
+            markerModel = new MarkerModel<TMarkerType>(type, value, startIndex);
             return true;
         }
 
