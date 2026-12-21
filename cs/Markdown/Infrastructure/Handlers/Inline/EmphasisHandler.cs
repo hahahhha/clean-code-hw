@@ -7,6 +7,8 @@ namespace Markdown.Infrastructure.Handlers.Inline;
 
 public class EmphasisHandler : UnderscoreMarkerHandler, IInlineMarkerHandler
 {
+    public InlineMarkerType MarkerType { get; } = InlineMarkerType.Emphasis;
+    
     public bool CanOpen(string markdown, MarkerModel<InlineMarkerType> marker)
     {
         if (marker.Type != InlineMarkerType.Emphasis)

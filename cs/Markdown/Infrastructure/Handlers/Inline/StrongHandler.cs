@@ -7,6 +7,8 @@ namespace Markdown.Infrastructure.Handlers.Inline;
 
 public class StrongHandler :UnderscoreMarkerHandler, IInlineMarkerHandler
 {
+    public InlineMarkerType MarkerType { get; } = InlineMarkerType.Strong;
+    
     public bool CanOpen(string markdown, MarkerModel<InlineMarkerType> marker)
     {
         if (marker.Type != InlineMarkerType.Strong)

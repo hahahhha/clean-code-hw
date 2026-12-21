@@ -7,6 +7,7 @@ namespace Markdown.Abstractions;
 
 public interface IInlineMarkerHandler
 {
+    public InlineMarkerType MarkerType { get; }
     public bool CanOpen(string markdown, MarkerModel<InlineMarkerType> marker);
 
     public bool CanClose(string markdown, MarkerModel<InlineMarkerType> marker);
