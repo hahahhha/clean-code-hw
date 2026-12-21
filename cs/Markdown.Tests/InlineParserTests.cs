@@ -1,4 +1,7 @@
 using AwesomeAssertions;
+using Markdown.Abstractions;
+using Markdown.Infrastructure;
+using Markdown.Infrastructure.Handlers.Inline;
 using Markdown.Infrastructure.Parsers;
 using Markdown.Models.AST.InlineNodes;
 
@@ -11,7 +14,14 @@ public class InlineParserTests
     [SetUp]
     public void Setup()
     {
-        parser = new InlineParser();
+        IInlineMarkerHandler[] handlers =
+        [
+            new EmphasisHandler(),
+            new StrongHandler()
+        ];
+        var tokenizer = new InlineTokenizer();
+        var matcher = new InlineMarkerMatcher(handlers);
+        parser = new InlineParser(tokenizer, matcher, handlers);
     }
     
     [Test]
@@ -69,6 +79,48 @@ public class InlineParserTests
             ])
         ];
         
+        var actual = parser.Parse(markdown);
+
+        actual.Should().BeEquivalentTo(expected, options => options
+            .PreferringRuntimeMemberTypes()
+            .WithStrictOrdering());
+    }
+    
+    [TestCase(@"\_текст\_", "_текст_")]
+    [TestCase(@"сим\вол", @"сим\вол")]
+    [TestCase(@"\\", @"\")]
+    [TestCase(@"текст\", @"текст\")]
+    [TestCase(@"\ ", @"\ ")]
+    public void Parse_EscapedCharacters_ReturnsCorrectText(
+        string markdown,
+        string expectedText)
+    {
+        IReadOnlyList<InlineNode> expected =
+        [
+            new TextNode(expectedText)
+        ];
+
+        var actual = parser.Parse(markdown);
+
+        actual.Should().BeEquivalentTo(expected, options => options
+            .PreferringRuntimeMemberTypes()
+            .WithStrictOrdering());
+    }
+    
+    [Test]
+    public void Parse_EscapedBackslashBeforeEmphasis_ReturnsTextAndEmphasis()
+    {
+        const string markdown = @"\\_текст_";
+
+        IReadOnlyList<InlineNode> expected =
+        [
+            new TextNode(@"\"),
+            new EmphasisNode(
+            [
+                new TextNode("текст")
+            ])
+        ];
+
         var actual = parser.Parse(markdown);
 
         actual.Should().BeEquivalentTo(expected, options => options

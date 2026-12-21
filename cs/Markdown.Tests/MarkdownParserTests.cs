@@ -1,4 +1,7 @@
 using FluentAssertions;
+using Markdown.Abstractions;
+using Markdown.Infrastructure;
+using Markdown.Infrastructure.Handlers.Inline;
 using Markdown.Infrastructure.Parsers;
 using Markdown.Models.AST;
 using Markdown.Models.AST.BlockNodes;
@@ -13,9 +16,16 @@ public class MarkdownParserTests
     [SetUp]
     public void Setup()
     {
+        IInlineMarkerHandler[] handlers =
+        [
+            new EmphasisHandler(),
+            new StrongHandler()
+        ];
+        var tokenizer = new InlineTokenizer();
+        var matcher = new InlineMarkerMatcher(handlers);
         markdownParser = new MarkdownParser(
             new BlockParser(),
-            new InlineParser());
+            new InlineParser(tokenizer, matcher, handlers));
     }
     
     [Test]
