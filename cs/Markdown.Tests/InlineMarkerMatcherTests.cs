@@ -50,4 +50,22 @@ public class InlineMarkerMatcherTests
 
         actual.Should().BeEmpty();
     }
+    
+    [Test]
+    public void Match_ProhibitedNestedMarkers_ReturnsBothPairs()
+    {
+        const string markdown = "_текст __strong__ текст_";
+
+        var markers = tokenizer.Tokenize(markdown);
+
+        IReadOnlyList<InlineMarkerPair> expected =
+        [
+            new(markers[1], markers[2]),
+            new(markers[0], markers[3])
+        ];
+
+        var actual = matcher.Match(markdown, markers);
+
+        actual.Should().BeEquivalentTo(expected);
+    }
 }

@@ -16,7 +16,7 @@ public class InlineMarkerMatcher
     }
 
     /// <summary>
-    /// Возвращает readonly список пар, которые могут существовать по спецификации
+    /// Находит корректные пары маркеров, исключая пересекающиеся
     /// </summary>
     public IReadOnlyList<InlineMarkerPair> Match(
         string markdown,
