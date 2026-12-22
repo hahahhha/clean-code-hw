@@ -19,9 +19,8 @@ public class InlineParserTests
             new EmphasisHandler(),
             new StrongHandler()
         ];
-        var tokenizer = new InlineTokenizer();
         var matcher = new InlineMarkerMatcher(handlers);
-        parser = new InlineParser(tokenizer, matcher, handlers);
+        parser = new InlineParser(matcher, handlers);
     }
     
     [Test]

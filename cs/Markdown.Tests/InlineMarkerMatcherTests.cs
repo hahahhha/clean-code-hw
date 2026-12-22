@@ -7,7 +7,6 @@ namespace Markdown.Tests;
 public class InlineMarkerMatcherTests
 {
     private InlineMarkerMatcher matcher;
-    private InlineTokenizer tokenizer;
 
     [SetUp]
     public void Setup()
@@ -17,8 +16,6 @@ public class InlineMarkerMatcherTests
             new EmphasisHandler(),
             new StrongHandler()
         ]);
-
-        tokenizer = new InlineTokenizer();
     }
 
     [Test]
@@ -26,7 +23,7 @@ public class InlineMarkerMatcherTests
     {
         var markdown = "__текст _курсив_ текст__".AsMemory();
 
-        var markers = tokenizer.Tokenize(markdown);
+        var markers = InlineTokenizer.Tokenize(markdown);
 
         IReadOnlyList<InlineMarkerPair> expected =
         [
@@ -44,7 +41,7 @@ public class InlineMarkerMatcherTests
     {
         var markdown = "__текст _курсив__ текст_".AsMemory();
 
-        var markers = tokenizer.Tokenize(markdown);
+        var markers = InlineTokenizer.Tokenize(markdown);
 
         var actual = matcher.Match(markdown, markers);
 
@@ -56,7 +53,7 @@ public class InlineMarkerMatcherTests
     {
         var markdown = "_текст __strong__ текст_".AsMemory();
 
-        var markers = tokenizer.Tokenize(markdown);
+        var markers = InlineTokenizer.Tokenize(markdown);
 
         IReadOnlyList<InlineMarkerPair> expected =
         [

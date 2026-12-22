@@ -6,16 +6,13 @@ namespace Markdown.Infrastructure.Parsers;
 
 public class InlineParser
 {
-    private readonly InlineTokenizer tokenizer;
     private readonly InlineMarkerMatcher matcher;
     private readonly Dictionary<InlineMarkerType, IInlineMarkerHandler> handlerByType;
 
     public InlineParser(
-        InlineTokenizer tokenizer,
         InlineMarkerMatcher matcher,
         IEnumerable<IInlineMarkerHandler> handlers)
     {
-        this.tokenizer = tokenizer;
         this.matcher = matcher;
 
         handlerByType = handlers.ToDictionary(handler => handler.MarkerType);
@@ -24,7 +21,7 @@ public class InlineParser
     public IReadOnlyList<InlineNode> Parse(string markdown)
     {
         var memory = markdown.AsMemory();
-        var inlineMarkers = tokenizer.Tokenize(memory);
+        var inlineMarkers = InlineTokenizer.Tokenize(memory);
         var existingPairs = matcher.Match(memory, inlineMarkers);
         
         var pairByOpeningIndex = existingPairs.ToDictionary(

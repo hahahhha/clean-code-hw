@@ -21,11 +21,10 @@ public class MarkdownParserTests
             new EmphasisHandler(),
             new StrongHandler()
         ];
-        var tokenizer = new InlineTokenizer();
         var matcher = new InlineMarkerMatcher(handlers);
         markdownParser = new MarkdownParser(
             new BlockParser(),
-            new InlineParser(tokenizer, matcher, handlers));
+            new InlineParser(matcher, handlers));
     }
     
     [Test]

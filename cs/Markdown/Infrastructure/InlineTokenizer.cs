@@ -3,14 +3,14 @@ using Markdown.Models;
 
 namespace Markdown.Infrastructure;
 
-public class InlineTokenizer
+public static class InlineTokenizer
 {
     /// <summary>
     /// Создает readonly список inline маркеров без учета порядка, ограничений, но с учетом экранирования
     /// </summary>
     /// <param name="markdown">Текст для токенизации</param>
     /// <returns></returns>
-    public IReadOnlyList<MarkerModel<InlineMarkerType>> Tokenize(
+    public static IReadOnlyList<MarkerModel<InlineMarkerType>> Tokenize(
         ReadOnlyMemory<char> markdown)
     {
         var result = new List<MarkerModel<InlineMarkerType>>();

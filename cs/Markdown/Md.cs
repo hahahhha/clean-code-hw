@@ -28,9 +28,8 @@ public static class Md
             new StrongHandler()
         ];
 
-        var tokenizer = new InlineTokenizer();
         var matcher = new InlineMarkerMatcher(handlers);
-        var inlineParser = new InlineParser(tokenizer, matcher, handlers);
+        var inlineParser = new InlineParser(matcher, handlers);
         var blockParser = new BlockParser();
 
         return new MarkdownParser(blockParser, inlineParser);
