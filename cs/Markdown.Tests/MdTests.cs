@@ -1,5 +1,5 @@
 ﻿namespace Markdown.Tests;
-using FluentAssertions;
+using AwesomeAssertions;
 using Markdown;
 
 // решил начать с написания тестов, показалось, что в данной задаче будет удобно придерживаться TDD

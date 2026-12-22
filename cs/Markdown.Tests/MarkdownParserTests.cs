@@ -1,4 +1,4 @@
-using FluentAssertions;
+using AwesomeAssertions;
 using Markdown.Abstractions;
 using Markdown.Infrastructure;
 using Markdown.Infrastructure.Handlers.Inline;
