@@ -21,6 +21,12 @@ public class MdTests
     }
 
     [Test]
+    public void Render_ReplacesUnderscoreWithEmphasis_WhenDigitsInWord()
+    {
+        MakeRenderTest("_he11o_", "<em>he11o</em>");
+    }
+    
+    [Test]
     public void Render_ReplacesDoubleUnderscoreWithStrongTag()
     {
         MakeRenderTest("a__bc__d", "a<strong>bc</strong>d");

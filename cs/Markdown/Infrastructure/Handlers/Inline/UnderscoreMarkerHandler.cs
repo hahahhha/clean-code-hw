@@ -11,12 +11,19 @@ public abstract class UnderscoreMarkerHandler
     {
         var span = markdown.Span;
         var start = marker.StartIndex;
-        var end = start + marker.Value.Length;
+        var end = start + marker.Length;
 
-        while (start > 0 && !char.IsWhiteSpace(span[start - 1]))
+        if (start == 0 || end >= span.Length)
+            return false;
+
+        if (!IsWordCharacter(span[start - 1]) ||
+            !IsWordCharacter(span[end]))
+            return false;
+
+        while (start > 0 && IsWordCharacter(span[start - 1]))
             start--;
 
-        while (end < markdown.Length && !char.IsWhiteSpace(span[end]))
+        while (end < span.Length && IsWordCharacter(span[end]))
             end++;
 
         for (var i = start; i < end; i++)
@@ -26,6 +33,11 @@ public abstract class UnderscoreMarkerHandler
         }
 
         return false;
+    }
+
+    private static bool IsWordCharacter(char symbol)
+    {
+        return char.IsLetterOrDigit(symbol) || symbol == '_';
     }
     
     /// <summary>
