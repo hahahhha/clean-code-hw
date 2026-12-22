@@ -6,7 +6,7 @@ namespace Markdown.Infrastructure;
 public static class MarkdownSyntax
 {
     public const char Escape = '\\';
-    public const string ParagraphSeparator = "\n\n";
+    public static ReadOnlySpan<char> ParagraphSeparator => "\n\n";
     
     // сортировка необходима для корректного определения типа маркера
     // (подумал, что если другой разработчик придет, то может добавить маркер, не соблюдая это условие)
