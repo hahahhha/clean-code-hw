@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Markdown.Enums;
 using Markdown.Models;
 
@@ -34,7 +35,7 @@ public static class MarkdownSyntax
     }
     
     public static bool TryGetBlockMarker(ReadOnlyMemory<char> markdown, int startIndex,
-        out MarkerModel<BlockMarkerType>? markerModel)
+        [NotNullWhen(true)] out MarkerModel<BlockMarkerType>? markerModel)
     {
         return TryGetMarker(markdown, startIndex, BlockMarkers, out markerModel);
     }

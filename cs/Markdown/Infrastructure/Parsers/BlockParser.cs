@@ -25,8 +25,7 @@ public class BlockParser
     /// </summary>
     private BlockMarkdownModel ParseParagraph(ReadOnlyMemory<char> paragraph)
     {
-        if (MarkdownSyntax.TryGetBlockMarker(paragraph, 0, out var marker)
-            && marker is not null)
+        if (MarkdownSyntax.TryGetBlockMarker(paragraph, 0, out var marker))
         {
             foreach (var handler in handlers)
             {
