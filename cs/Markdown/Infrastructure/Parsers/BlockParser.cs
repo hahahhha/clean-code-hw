@@ -15,16 +15,9 @@ public class BlockParser
     /// <summary>
     /// Преобразует Markdown-документ в последовательность блоков
     /// </summary>
-    public List<BlockMarkdownModel> Parse(string markdown)
+    public IEnumerable<BlockMarkdownModel> Parse(string markdown)
     {
-        var result = new List<BlockMarkdownModel>();
-
-        foreach (var paragraph in SplitIntoParagraphs(markdown))
-        {
-            result.Add(ParseParagraph(paragraph));
-        }
-
-        return result;
+        return SplitIntoParagraphs(markdown).Select(ParseParagraph);
     }
 
     /// <summary>
