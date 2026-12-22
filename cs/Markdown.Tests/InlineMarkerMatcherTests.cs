@@ -22,7 +22,7 @@ public class InlineMarkerMatcherTests
     public void Match_NestedMarkers_ReturnsBothPairs()
     {
         var markdown = "__текст _курсив_ текст__".AsMemory();
-
+        var wordDigitMap = new WordDigitMap(markdown);
         var markers = InlineTokenizer.Tokenize(markdown);
 
         IReadOnlyList<InlineMarkerPair> expected =
@@ -31,7 +31,7 @@ public class InlineMarkerMatcherTests
             new(markers[0], markers[3])
         ];
 
-        var actual = matcher.Match(markdown, markers);
+        var actual = matcher.Match(markdown, markers, wordDigitMap);
 
         AssertPairsEqual(expected, actual);
     }
@@ -40,10 +40,10 @@ public class InlineMarkerMatcherTests
     public void Match_IntersectingMarkers_ReturnsEmptyCollection()
     {
         var markdown = "__текст _курсив__ текст_".AsMemory();
-
+        var wordDigitMap = new WordDigitMap(markdown);
         var markers = InlineTokenizer.Tokenize(markdown);
 
-        var actual = matcher.Match(markdown, markers);
+        var actual = matcher.Match(markdown, markers, wordDigitMap);
 
         actual.Should().BeEmpty();
     }
@@ -52,7 +52,7 @@ public class InlineMarkerMatcherTests
     public void Match_ProhibitedNestedMarkers_ReturnsBothPairs()
     {
         var markdown = "_текст __strong__ текст_".AsMemory();
-
+        var wordDigitMap = new WordDigitMap(markdown);
         var markers = InlineTokenizer.Tokenize(markdown);
 
         IReadOnlyList<InlineMarkerPair> expected =
@@ -61,7 +61,7 @@ public class InlineMarkerMatcherTests
             new(markers[0], markers[3])
         ];
 
-        var actual = matcher.Match(markdown, markers);
+        var actual = matcher.Match(markdown, markers, wordDigitMap);
 
         AssertPairsEqual(expected, actual);
     }

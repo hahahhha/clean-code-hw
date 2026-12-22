@@ -20,16 +20,18 @@ public class InlineMarkerMatcher
     /// </summary>
     public IReadOnlyList<InlineMarkerPair> Match(
         ReadOnlyMemory<char> markdown,
-        IReadOnlyList<MarkerModel<InlineMarkerType>> markers)
+        IReadOnlyList<MarkerModel<InlineMarkerType>> markers,
+        WordDigitMap wordDigitMap)
     {
-        var pairs = FindPairs(markdown, markers);
+        var pairs = FindPairs(markdown, markers, wordDigitMap);
 
         return RemoveIntersectingPairs(pairs, markers);
     }
 
     private List<InlineMarkerPair> FindPairs(
         ReadOnlyMemory<char> markdown,
-        IReadOnlyList<MarkerModel<InlineMarkerType>> markers)
+        IReadOnlyList<MarkerModel<InlineMarkerType>> markers,
+        WordDigitMap wordDigitMap)
     {
         var result = new List<InlineMarkerPair>();
 
@@ -41,11 +43,11 @@ public class InlineMarkerMatcher
             var handler = handlerByType[marker.Type];
 
             if (openedMarkers.TryGetValue(marker.Type, out var opening) &&
-                handler.CanClose(markdown, marker))
+                handler.CanClose(markdown, marker, wordDigitMap))
             {
                 var pair = new InlineMarkerPair(opening, marker);
 
-                if (handler.CanFormPair(markdown, pair))
+                if (handler.CanFormPair(markdown, pair, wordDigitMap))
                 {
                     result.Add(pair);
                     openedMarkers.Remove(marker.Type);
@@ -53,7 +55,7 @@ public class InlineMarkerMatcher
                 }
             }
 
-            if (handler.CanOpen(markdown, marker))
+            if (handler.CanOpen(markdown, marker, wordDigitMap))
                 openedMarkers.TryAdd(marker.Type, marker);
         }
 

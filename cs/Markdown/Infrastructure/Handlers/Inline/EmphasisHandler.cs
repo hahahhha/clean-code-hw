@@ -9,7 +9,10 @@ public class EmphasisHandler : UnderscoreMarkerHandler, IInlineMarkerHandler
 {
     public InlineMarkerType MarkerType { get; } = InlineMarkerType.Emphasis;
     
-    public bool CanOpen(ReadOnlyMemory<char> markdown, MarkerModel<InlineMarkerType> marker)
+    public bool CanOpen(
+        ReadOnlyMemory<char> markdown, 
+        MarkerModel<InlineMarkerType> marker, 
+        WordDigitMap wordDigitMap)
     {
         var span = markdown.Span;
         if (marker.Type != InlineMarkerType.Emphasis)
@@ -19,10 +22,13 @@ public class EmphasisHandler : UnderscoreMarkerHandler, IInlineMarkerHandler
 
         return after < markdown.Length &&
                !char.IsWhiteSpace(span[after]) &&
-               !IsInsideWordWithDigits(markdown, marker);
+               !IsInsideWordWithDigits(markdown, marker, wordDigitMap);
     }
 
-    public bool CanClose(ReadOnlyMemory<char> markdown, MarkerModel<InlineMarkerType> marker)
+    public bool CanClose(
+        ReadOnlyMemory<char> markdown, 
+        MarkerModel<InlineMarkerType> marker, 
+        WordDigitMap wordDigitMap)
     {
         var span = markdown.Span;
         if (marker.Type != InlineMarkerType.Emphasis)
@@ -32,10 +38,13 @@ public class EmphasisHandler : UnderscoreMarkerHandler, IInlineMarkerHandler
 
         return before >= 0 &&
                !char.IsWhiteSpace(span[before]) &&
-               !IsInsideWordWithDigits(markdown, marker);
+               !IsInsideWordWithDigits(markdown, marker, wordDigitMap);
     }
     
-    public bool CanFormPair(ReadOnlyMemory<char> markdown, InlineMarkerPair pair)
+    public bool CanFormPair(
+        ReadOnlyMemory<char> markdown, 
+        InlineMarkerPair pair, 
+        WordDigitMap wordDigitMap)
     {
         var span = markdown.Span;
         var opening = pair.Opening;
@@ -57,8 +66,8 @@ public class EmphasisHandler : UnderscoreMarkerHandler, IInlineMarkerHandler
             char.IsWhiteSpace(span[contentEnd - 1]))
             return false;
         
-        if (IsInsideWordWithDigits(markdown, opening) ||
-            IsInsideWordWithDigits(markdown, closing))
+        if (IsInsideWordWithDigits(markdown, opening, wordDigitMap) ||
+            IsInsideWordWithDigits(markdown, closing, wordDigitMap))
             return false;
 
         return !IsInsideDifferentWords(markdown, pair);

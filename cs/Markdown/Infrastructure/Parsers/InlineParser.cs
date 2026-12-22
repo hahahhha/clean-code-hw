@@ -20,19 +20,19 @@ public class InlineParser
     
     public IReadOnlyList<InlineNode> Parse(string markdown)
     {
-        var memory = markdown.AsMemory();
-        var inlineMarkers = InlineTokenizer.Tokenize(memory);
-        var existingPairs = matcher.Match(memory, inlineMarkers);
+        return Parse(markdown.AsMemory());
+    }
+
+    public IReadOnlyList<InlineNode> Parse(ReadOnlyMemory<char> markdownMemory)
+    {
+        var wordDigitMap = new WordDigitMap(markdownMemory);
+        var inlineMarkers = InlineTokenizer.Tokenize(markdownMemory);
+        var existingPairs = matcher.Match(markdownMemory, inlineMarkers, wordDigitMap);
         
         var pairByOpeningIndex = existingPairs.ToDictionary(
             pair => pair.Opening.StartIndex);
 
-        return BuildNodes(memory, pairByOpeningIndex, 0, markdown.Length, null);
-    }
-
-    public IReadOnlyList<InlineNode> Parse(ReadOnlyMemory<char> markdown)
-    {
-        return Parse(markdown.ToString());
+        return BuildNodes(markdownMemory, pairByOpeningIndex, 0, markdownMemory.Span.Length, null);
     }
     
     private IReadOnlyList<InlineNode> BuildNodes(

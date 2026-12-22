@@ -5,9 +5,10 @@ namespace Markdown.Infrastructure.Handlers.Inline;
 
 public abstract class UnderscoreMarkerHandler
 {
-    protected static bool IsInsideWordWithDigits(
+    protected bool IsInsideWordWithDigits(
         ReadOnlyMemory<char> markdown,
-        MarkerModel<InlineMarkerType> marker)
+        MarkerModel<InlineMarkerType> marker,
+        WordDigitMap wordDigitMap)
     {
         var span = markdown.Span;
         var start = marker.StartIndex;
@@ -20,19 +21,7 @@ public abstract class UnderscoreMarkerHandler
             !IsWordCharacter(span[end]))
             return false;
 
-        while (start > 0 && IsWordCharacter(span[start - 1]))
-            start--;
-
-        while (end < span.Length && IsWordCharacter(span[end]))
-            end++;
-
-        for (var i = start; i < end; i++)
-        {
-            if (char.IsDigit(span[i]))
-                return true;
-        }
-
-        return false;
+        return wordDigitMap.IsSymbolInWordWithDigits(start);
     }
 
     private static bool IsWordCharacter(char symbol)
