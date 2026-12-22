@@ -6,21 +6,22 @@ namespace Markdown.Infrastructure.Handlers.Inline;
 public abstract class UnderscoreMarkerHandler
 {
     protected static bool IsInsideWordWithDigits(
-        string markdown,
+        ReadOnlyMemory<char> markdown,
         MarkerModel<InlineMarkerType> marker)
     {
+        var span = markdown.Span;
         var start = marker.StartIndex;
         var end = start + marker.Value.Length;
 
-        while (start > 0 && !char.IsWhiteSpace(markdown[start - 1]))
+        while (start > 0 && !char.IsWhiteSpace(span[start - 1]))
             start--;
 
-        while (end < markdown.Length && !char.IsWhiteSpace(markdown[end]))
+        while (end < markdown.Length && !char.IsWhiteSpace(span[end]))
             end++;
 
         for (var i = start; i < end; i++)
         {
-            if (char.IsDigit(markdown[i]))
+            if (char.IsDigit(span[i]))
                 return true;
         }
 
@@ -31,9 +32,10 @@ public abstract class UnderscoreMarkerHandler
     /// Проверяет, находятся ли маркеры в разных словах
     /// </summary>
     protected static bool IsInsideDifferentWords(
-        string markdown,
+        ReadOnlyMemory<char> markdown,
         InlineMarkerPair pair)
     {
+        var span = markdown.Span;
         var opening = pair.Opening;
         var closing = pair.Closing;
 
@@ -43,15 +45,15 @@ public abstract class UnderscoreMarkerHandler
         if (beforeOpening < 0 || afterClosing >= markdown.Length)
             return false;
 
-        if (!char.IsLetterOrDigit(markdown[beforeOpening]) ||
-            !char.IsLetterOrDigit(markdown[afterClosing]))
+        if (!char.IsLetterOrDigit(span[beforeOpening]) ||
+            !char.IsLetterOrDigit(span[afterClosing]))
             return false;
 
         for (var i = opening.StartIndex + opening.Value.Length;
              i < closing.StartIndex;
              i++)
         {
-            if (char.IsWhiteSpace(markdown[i]))
+            if (char.IsWhiteSpace(span[i]))
                 return true;
         }
 

@@ -24,7 +24,7 @@ public class InlineMarkerMatcherTests
     [Test]
     public void Match_NestedMarkers_ReturnsBothPairs()
     {
-        const string markdown = "__текст _курсив_ текст__";
+        var markdown = "__текст _курсив_ текст__".AsMemory();
 
         var markers = tokenizer.Tokenize(markdown);
 
@@ -36,13 +36,13 @@ public class InlineMarkerMatcherTests
 
         var actual = matcher.Match(markdown, markers);
 
-        actual.Should().BeEquivalentTo(expected);
+        AssertPairsEqual(expected, actual);
     }
 
     [Test]
     public void Match_IntersectingMarkers_ReturnsEmptyCollection()
     {
-        const string markdown = "__текст _курсив__ текст_";
+        var markdown = "__текст _курсив__ текст_".AsMemory();
 
         var markers = tokenizer.Tokenize(markdown);
 
@@ -54,7 +54,7 @@ public class InlineMarkerMatcherTests
     [Test]
     public void Match_ProhibitedNestedMarkers_ReturnsBothPairs()
     {
-        const string markdown = "_текст __strong__ текст_";
+        var markdown = "_текст __strong__ текст_".AsMemory();
 
         var markers = tokenizer.Tokenize(markdown);
 
@@ -66,6 +66,18 @@ public class InlineMarkerMatcherTests
 
         var actual = matcher.Match(markdown, markers);
 
-        actual.Should().BeEquivalentTo(expected);
+        AssertPairsEqual(expected, actual);
+    }
+    
+    private static void AssertPairsEqual(
+        IEnumerable<InlineMarkerPair> expected,
+        IEnumerable<InlineMarkerPair> actual)
+    {
+        actual.Should().BeEquivalentTo(expected, options => options
+            .ComparingRecordsByMembers()
+            .Using<ReadOnlyMemory<char>>(context =>
+                context.Subject.ToString().Should()
+                    .Be(context.Expectation.ToString()))
+            .WhenTypeIs<ReadOnlyMemory<char>>());
     }
 }

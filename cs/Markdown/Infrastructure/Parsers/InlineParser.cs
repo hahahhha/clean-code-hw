@@ -23,23 +23,30 @@ public class InlineParser
     
     public IReadOnlyList<InlineNode> Parse(string markdown)
     {
-        var inlineMarkers = tokenizer.Tokenize(markdown);
-        var existingPairs = matcher.Match(markdown, inlineMarkers);
+        var memory = markdown.AsMemory();
+        var inlineMarkers = tokenizer.Tokenize(memory);
+        var existingPairs = matcher.Match(memory, inlineMarkers);
         
         var pairByOpeningIndex = existingPairs.ToDictionary(
             pair => pair.Opening.StartIndex);
 
-        return BuildNodes(markdown, pairByOpeningIndex, 0, markdown.Length, null);
+        return BuildNodes(memory, pairByOpeningIndex, 0, markdown.Length, null);
+    }
+
+    public IReadOnlyList<InlineNode> Parse(ReadOnlyMemory<char> markdown)
+    {
+        return Parse(markdown.ToString());
     }
     
     private IReadOnlyList<InlineNode> BuildNodes(
-        string markdown,
+        ReadOnlyMemory<char> markdown,
         IReadOnlyDictionary<int, InlineMarkerPair> pairByOpeningIndex,
         int start,
         int end,
         IInlineMarkerHandler? parentHandler)
     {
         var nodes = new List<InlineNode>();
+        var span = markdown.Span;
 
         var textStart = start;
         var index = start;
@@ -62,6 +69,7 @@ public class InlineParser
 
             if (textStart < index)
             {
+                // nodes.Add(CreateTextNode(markdown[textStart..index]));
                 nodes.Add(CreateTextNode(markdown[textStart..index]));
             }
 
@@ -91,7 +99,7 @@ public class InlineParser
         return nodes;
     }
     
-    private static TextNode CreateTextNode(string text)
+    private static TextNode CreateTextNode(ReadOnlyMemory<char> text)
     {
         return new TextNode(MarkdownEscaping.Unescape(text));
     }

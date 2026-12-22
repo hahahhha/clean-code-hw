@@ -27,13 +27,13 @@ public static class MarkdownSyntax
             .OrderByDescending(marker => marker.Value.Length)
             .ToArray();
 
-    public static bool TryGetInlineMarker(string markdown, int startIndex,
+    public static bool TryGetInlineMarker(ReadOnlyMemory<char> markdown, int startIndex,
         out MarkerModel<InlineMarkerType>? markerModel)
     {
         return TryGetMarker(markdown, startIndex, InlineMarkers, out markerModel);
     }
     
-    public static bool TryGetBlockMarker(string markdown, int startIndex,
+    public static bool TryGetBlockMarker(ReadOnlyMemory<char> markdown, int startIndex,
         out MarkerModel<BlockMarkerType>? markerModel)
     {
         return TryGetMarker(markdown, startIndex, BlockMarkers, out markerModel);
@@ -51,18 +51,18 @@ public static class MarkdownSyntax
     /// true, если маркер найден, иначе - false
     /// </returns>
     private static bool TryGetMarker<TMarkerType>(
-        string markdown,
+        ReadOnlyMemory<char> markdown,
         int startIndex,
         (string Value, TMarkerType Type)[] markers,
         out MarkerModel<TMarkerType>? markerModel)
-    where TMarkerType : struct, Enum
+        where TMarkerType : struct, Enum
     {
         markerModel = null;
 
         if (startIndex < 0 || startIndex >= markdown.Length)
             return false;
 
-        var remaining = markdown.AsSpan(startIndex);
+        var remaining = markdown.Span[startIndex..];
 
         foreach (var (value, type) in markers)
         {

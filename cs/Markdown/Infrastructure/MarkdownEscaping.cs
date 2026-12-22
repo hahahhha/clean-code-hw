@@ -4,15 +4,16 @@ namespace Markdown.Infrastructure;
 
 public static class MarkdownEscaping
 {
-    public static bool IsEscapeSequence(string markdown, int index)
+    public static bool IsEscapeSequence(ReadOnlyMemory<char> markdown, int index)
     {
-        if (markdown[index] != MarkdownSyntax.Escape)
+        var span = markdown.Span;
+        if (span[index] != MarkdownSyntax.Escape)
             return false;
 
         if (index + 1 >= markdown.Length)
             return false;
 
-        return markdown[index + 1] == MarkdownSyntax.Escape
+        return span[index + 1] == MarkdownSyntax.Escape
                || MarkdownSyntax.TryGetInlineMarker(markdown, index + 1, out _);
     }
     
@@ -21,8 +22,9 @@ public static class MarkdownEscaping
     /// </summary>
     /// <param name="text"></param>
     /// <returns></returns>
-    public static string Unescape(string text)
+    public static string Unescape(ReadOnlyMemory<char> text)
     {
+        var span = text.Span;
         var result = new StringBuilder(text.Length);
 
         for (var i = 0; i < text.Length; i++)
@@ -30,7 +32,7 @@ public static class MarkdownEscaping
             if (IsEscapeSequence(text, i))
                 i++;
 
-            result.Append(text[i]);
+            result.Append(span[i]);
         }
 
         return result.ToString();

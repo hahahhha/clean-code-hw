@@ -9,32 +9,35 @@ public class StrongHandler :UnderscoreMarkerHandler, IInlineMarkerHandler
 {
     public InlineMarkerType MarkerType { get; } = InlineMarkerType.Strong;
     
-    public bool CanOpen(string markdown, MarkerModel<InlineMarkerType> marker)
+    public bool CanOpen(ReadOnlyMemory<char> markdown, MarkerModel<InlineMarkerType> marker)
     {
+        var span = markdown.Span;
         if (marker.Type != InlineMarkerType.Strong)
             return false;
 
         var after = marker.StartIndex + marker.Value.Length;
 
         return after < markdown.Length &&
-               !char.IsWhiteSpace(markdown[after]) &&
+               !char.IsWhiteSpace(span[after]) &&
                !IsInsideWordWithDigits(markdown, marker);
     }
 
-    public bool CanClose(string markdown, MarkerModel<InlineMarkerType> marker)
+    public bool CanClose(ReadOnlyMemory<char> markdown, MarkerModel<InlineMarkerType> marker)
     {
+        var span = markdown.Span;
         if (marker.Type != InlineMarkerType.Strong)
             return false;
 
         var before = marker.StartIndex - 1;
 
         return before >= 0 &&
-               !char.IsWhiteSpace(markdown[before]) &&
+               !char.IsWhiteSpace(span[before]) &&
                !IsInsideWordWithDigits(markdown, marker);
     }
     
-    public bool CanFormPair(string markdown, InlineMarkerPair pair)
+    public bool CanFormPair(ReadOnlyMemory<char> markdown, InlineMarkerPair pair)
     {
+        var span = markdown.Span;
         var opening = pair.Opening;
         var closing = pair.Closing;
 
@@ -50,8 +53,8 @@ public class StrongHandler :UnderscoreMarkerHandler, IInlineMarkerHandler
         if (contentStart >= contentEnd)
             return false;
 
-        if (char.IsWhiteSpace(markdown[contentStart]) ||
-            char.IsWhiteSpace(markdown[contentEnd - 1]))
+        if (char.IsWhiteSpace(span[contentStart]) ||
+            char.IsWhiteSpace(span[contentEnd - 1]))
             return false;
 
         if (IsInsideWordWithDigits(markdown, opening) ||

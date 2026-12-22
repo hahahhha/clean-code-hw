@@ -23,7 +23,7 @@ public class BlockParser
     /// <summary>
     /// Определяет тип блока и делегирует его обработку
     /// </summary>
-    private BlockMarkdownModel ParseParagraph(string paragraph)
+    private BlockMarkdownModel ParseParagraph(ReadOnlyMemory<char> paragraph)
     {
         if (MarkdownSyntax.TryGetBlockMarker(paragraph, 0, out var marker)
             && marker is not null)
@@ -41,7 +41,7 @@ public class BlockParser
     /// <summary>
     /// Разделяет текст на непустые абзацы, сохраняя одиночные переносы строк
     /// </summary>
-    private static IEnumerable<string> SplitIntoParagraphs(string markdown)
+    private static IEnumerable<ReadOnlyMemory<char>> SplitIntoParagraphs(string markdown)
     {
         // нормализация переносов
         markdown = markdown.Replace("\r\n", "\n");
@@ -58,7 +58,7 @@ public class BlockParser
             }
 
             if (i > startIndex)
-                yield return markdown[startIndex..i];
+                yield return markdown.AsMemory(startIndex, i - startIndex);
 
             // пропускаем все последовательные переносы строк
             while (i + 1 < markdown.Length && markdown[i + 1] == '\n')
@@ -69,6 +69,6 @@ public class BlockParser
 
         // последний абзац может не иметь разделителя
         if (startIndex < markdown.Length)
-            yield return markdown[startIndex..];
+            yield return markdown.AsMemory(startIndex);
     }
 }

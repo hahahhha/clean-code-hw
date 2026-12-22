@@ -5,7 +5,7 @@ namespace Markdown.Abstractions;
 
 public interface IBlockMarkerHandler
 {
-    public bool CanHandle(string markdown, MarkerModel<BlockMarkerType> markerModel);
+    public bool CanHandle(ReadOnlyMemory<char> markdown, MarkerModel<BlockMarkerType> markerModel);
     
-    public BlockMarkdownModel Handle(string markdown, MarkerModel<BlockMarkerType>  markerModel);
+    public BlockMarkdownModel Handle(ReadOnlyMemory<char> markdown, MarkerModel<BlockMarkerType>  markerModel);
 }

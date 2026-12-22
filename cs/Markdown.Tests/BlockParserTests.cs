@@ -21,12 +21,13 @@ public class BlockParserTests
         const string markdown = "# _заголовок_\n\nтекст";
         var expected = new BlockMarkdownModel[]
         {
-            new (BlockMarkerType.Heading, "_заголовок_"),
-            new (BlockMarkerType.Paragraph, "текст")
+            new (BlockMarkerType.Heading, "_заголовок_".AsMemory()),
+            new (BlockMarkerType.Paragraph, "текст".AsMemory())
         };
 
         var actual = parser.Parse(markdown);
-        actual.Should().BeEquivalentTo(expected);
+        
+        AssertBlocksEqual(expected, actual);
     }
     
     [Test]
@@ -36,14 +37,14 @@ public class BlockParserTests
 
         var expected = new BlockMarkdownModel[]
         {
-            new(BlockMarkerType.Paragraph, "abc"),
-            new(BlockMarkerType.Paragraph, "def"),
-            new(BlockMarkerType.Paragraph, "xyz")
+            new(BlockMarkerType.Paragraph, "abc".AsMemory()),
+            new(BlockMarkerType.Paragraph, "def".AsMemory()),
+            new(BlockMarkerType.Paragraph, "xyz".AsMemory())
         };
 
         var actual = parser.Parse(markdown);
-
-        actual.Should().Equal(expected);
+        
+        AssertBlocksEqual(expected, actual);
     }
     
     [Test]
@@ -53,13 +54,24 @@ public class BlockParserTests
 
         var expected = new BlockMarkdownModel[]
         {
-            new(BlockMarkerType.Paragraph, "abc # def"),
-            new(BlockMarkerType.Paragraph, "#abc"),
-            new(BlockMarkerType.Heading, "abc\ndef")
+            new(BlockMarkerType.Paragraph, "abc # def".AsMemory()),
+            new(BlockMarkerType.Paragraph, "#abc".AsMemory()),
+            new(BlockMarkerType.Heading, "abc\ndef".AsMemory()),
         };
 
         var actual = parser.Parse(markdown);
 
-        actual.Should().Equal(expected);
+        AssertBlocksEqual(expected, actual);
+    }
+    
+    private static void AssertBlocksEqual(
+        IEnumerable<BlockMarkdownModel> expected,
+        IEnumerable<BlockMarkdownModel> actual)
+    {
+        actual
+            .Select(block => (block.Type, block.Inner.ToString()))
+            .Should()
+            .Equal(expected.Select(block =>
+                (block.Type, block.Inner.ToString())));
     }
 }

@@ -11,7 +11,7 @@ public class InlineTokenizer
     /// <param name="markdown">Текст для токенизации</param>
     /// <returns></returns>
     public IReadOnlyList<MarkerModel<InlineMarkerType>> Tokenize(
-        string markdown)
+        ReadOnlyMemory<char> markdown)
     {
         var result = new List<MarkerModel<InlineMarkerType>>();
 

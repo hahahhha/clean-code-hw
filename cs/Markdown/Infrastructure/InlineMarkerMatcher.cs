@@ -19,7 +19,7 @@ public class InlineMarkerMatcher
     /// Находит корректные пары маркеров, исключая пересекающиеся
     /// </summary>
     public IReadOnlyList<InlineMarkerPair> Match(
-        string markdown,
+        ReadOnlyMemory<char> markdown,
         IReadOnlyList<MarkerModel<InlineMarkerType>> markers)
     {
         var pairs = FindPairs(markdown, markers);
@@ -28,7 +28,7 @@ public class InlineMarkerMatcher
     }
 
     private List<InlineMarkerPair> FindPairs(
-        string markdown,
+        ReadOnlyMemory<char> markdown,
         IReadOnlyList<MarkerModel<InlineMarkerType>> markers)
     {
         var result = new List<InlineMarkerPair>();
