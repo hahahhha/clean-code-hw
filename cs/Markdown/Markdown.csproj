@@ -6,8 +6,4 @@
         <Nullable>enable</Nullable>
     </PropertyGroup>
 
-    <ItemGroup>
-      <PackageReference Include="Autofac" Version="9.3.5" />
-    </ItemGroup>
-
 </Project>
