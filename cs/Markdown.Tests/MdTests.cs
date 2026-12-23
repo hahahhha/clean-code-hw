@@ -130,4 +130,35 @@ public class MdTests
     {
         MakeRenderTest("__a _b__ c_ d_e", "__a _b__ c_ d_e");
     }
+    
+    [Test]
+    public void Render_ListWithSingleItem_ReturnsUnorderedList()
+    {
+        MakeRenderTest(
+            "- abc",
+            "<ul><li>abc</li></ul>");
+    }
+
+    [Test]
+    public void Render_ListWithMultipleItems_ReturnsSingleUnorderedList()
+    {
+        MakeRenderTest(
+            "- abc\n- def\n- xyz",
+            "<ul><li>abc</li><li>def</li><li>xyz</li></ul>");
+    }
+
+    [Test]
+    public void Render_ListWithInlineMarkup_RendersNestedTags()
+    {
+        MakeRenderTest(
+            "- _abc_\n- __def__",
+            "<ul><li><em>abc</em></li><li><strong>def</strong></li></ul>");
+    }
+
+    [TestCase("abc - def")]
+    [TestCase("-abc")]
+    public void Render_InvalidListMarker_ReturnsPlainText(string markdown)
+    {
+        MakeRenderTest(markdown, markdown);
+    }
 }

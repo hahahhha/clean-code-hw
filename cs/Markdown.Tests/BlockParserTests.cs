@@ -64,6 +64,23 @@ public class BlockParserTests
         AssertBlocksEqual(expected, actual);
     }
     
+    [Test]
+    public void BlockParser_RecognizesListItems()
+    {
+        const string markdown = "- abc\n- _def_";
+
+        var expected = new[]
+        {
+            (BlockMarkerType.ListItem, "abc"),
+            (BlockMarkerType.ListItem, "_def_")
+        };
+
+        var actual = parser.Parse(markdown)
+            .Select(block => (block.Type, block.Inner.ToString()));
+
+        actual.Should().Equal(expected);
+    }
+    
     private static void AssertBlocksEqual(
         IEnumerable<BlockMarkdownModel> expected,
         IEnumerable<BlockMarkdownModel> actual)
