@@ -23,7 +23,8 @@ public static class MarkdownSyntax
     private static readonly (string Value, BlockMarkerType Type)[] BlockMarkers =
         new (string Value, BlockMarkerType Type)[]
             {
-                ("# ", BlockMarkerType.Heading)
+                ("# ", BlockMarkerType.Heading),
+                ("- ", BlockMarkerType.ListItem)
             }
             .OrderByDescending(marker => marker.Value.Length)
             .ToArray();

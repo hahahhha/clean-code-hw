@@ -9,7 +9,8 @@ public class BlockParser
 {
     private readonly List<IBlockMarkerHandler> handlers =
     [
-        new HeadingHandler()
+        new HeadingHandler(),
+        new UnorderedListHandler()
     ];
 
     /// <summary>
@@ -38,7 +39,7 @@ public class BlockParser
     }
 
     /// <summary>
-    /// Разделяет текст на непустые абзацы, сохраняя одиночные переносы строк
+    /// Разделяет текст на непустые абзацы, выделяя каждый пункт списка в отдельный блок
     /// </summary>
     private static IEnumerable<ReadOnlyMemory<char>> SplitIntoParagraphs(string markdown)
     {
@@ -49,12 +50,13 @@ public class BlockParser
 
         for (var i = 0; i < markdown.Length; i++)
         {
-            if (!markdown.AsSpan(i).StartsWith(
-                    MarkdownSyntax.ParagraphSeparator,
-                    StringComparison.Ordinal))
-            {
+            if (markdown[i] != '\n')
                 continue;
-            }
+
+            if (i > startIndex && i + 1 < markdown.Length &&
+                !markdown.AsSpan(i).StartsWith(MarkdownSyntax.ParagraphSeparator) &&
+                !IsListItem(markdown, startIndex) && !IsListItem(markdown, i + 1))
+                continue;
 
             if (i > startIndex)
                 yield return markdown.AsMemory(startIndex, i - startIndex);
@@ -69,5 +71,11 @@ public class BlockParser
         // последний абзац может не иметь разделителя
         if (startIndex < markdown.Length)
             yield return markdown.AsMemory(startIndex);
+    }
+
+    private static bool IsListItem(string markdown, int index)
+    {
+        return MarkdownSyntax.TryGetBlockMarker(markdown.AsMemory(), index, out var marker)
+            && marker.Type == BlockMarkerType.ListItem;
     }
 }

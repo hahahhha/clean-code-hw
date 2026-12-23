@@ -17,13 +17,26 @@ public class MarkdownParser(
         var blocks = blockParser.Parse(markdown);
         var nodes = new List<BlockNode>();
 
+        List<ListItemNode>? currentList = null;
+
         foreach (var block in blocks)
         {
             var children = inlineParser.Parse(block.Inner);
 
-            var node = CreateBlockNode(block.Type, children);
+            if (block.Type == BlockMarkerType.ListItem)
+            {
+                if (currentList is null)
+                {
+                    currentList = new List<ListItemNode>();
+                    nodes.Add(new UnorderedListNode(currentList));
+                }
 
-            nodes.Add(node);
+                currentList.Add(new ListItemNode(children));
+                continue;
+            }
+
+            currentList = null;
+            nodes.Add(CreateBlockNode(block.Type, children));
         }
 
         return new DocumentNode(nodes);

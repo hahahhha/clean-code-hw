@@ -65,6 +65,17 @@ public class BlockParserTests
     }
     
     [Test]
+    public void BlockParser_PreservesLineBreaksInsideParagraphsAroundList()
+    {
+        var blocks = parser.Parse("abc\ndef\n- item\nghi\njkl");
+
+        blocks.Select(block => (block.Type, block.Inner.ToString())).Should().Equal(
+            (BlockMarkerType.Paragraph, "abc\ndef"),
+            (BlockMarkerType.ListItem, "item"),
+            (BlockMarkerType.Paragraph, "ghi\njkl"));
+    }
+
+    [Test]
     public void BlockParser_RecognizesListItems()
     {
         const string markdown = "- abc\n- _def_";

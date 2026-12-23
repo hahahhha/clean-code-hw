@@ -39,6 +39,10 @@ public class HtmlRenderer
             case ParagraphNode paragraph:
                 RenderInlineNodes(paragraph.Children, builder);
                 break;
+                
+            case UnorderedListNode list:
+                RenderUnorderedList(list, builder);
+                break;
 
             default:
                 throw new NotSupportedException();
@@ -73,5 +77,21 @@ public class HtmlRenderer
                     throw new NotSupportedException();
             }
         }
+    }
+    
+    private static void RenderUnorderedList(
+        UnorderedListNode node,
+        StringBuilder builder)
+    {
+        builder.Append("<ul>");
+
+        foreach (var item in node.Children)
+        {
+            builder.Append("<li>");
+            RenderInlineNodes(item.Children, builder);
+            builder.Append("</li>");
+        }
+
+        builder.Append("</ul>");
     }
 }
